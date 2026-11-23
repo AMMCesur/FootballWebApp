@@ -9,6 +9,7 @@ Use cWebMenuItem.pkg
 Use cWebForm.pkg
 
 Use cligaDataDictionary.dd
+Use SelectEquipo.wo
 
 Object oZoomLiga is a cWebView
     Set piColumnCount to 12
@@ -85,6 +86,20 @@ Object oZoomLiga is a cWebView
 
         End_Object 
 
+        // Muestra los equipos de la liga actual (SelectEquipo, nfFromParent)
+        Object oEquiposBtn is a cWebMenuItem
+            Set psCSSClass to "WebIcon_List"
+            Set psCaption to "Equipos"
+            Set pbRender to False       // se activa en SetActionButtons
+
+            WebRegisterPath ntNavigateForward oSelectEquipo
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+
+        End_Object 
+
         Object oDeleteBtn is a cWebMenuItem
             Set psCSSClass to "WebDeleteMenuItem"
             Set psCaption to "Delete"
@@ -121,6 +136,7 @@ Object oZoomLiga is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oEquiposBtn to False
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
@@ -130,6 +146,9 @@ Object oZoomLiga is a cWebView
             WebSet pbRender of oCancelChangesBtn to True
             WebSet pbRender of oDeleteBtn to bHasRecord
         End
+
+        // Solo tiene sentido ver los equipos si la liga ya existe
+        WebSet pbRender of oEquiposBtn to bHasRecord
     End_Procedure
 
     Procedure OnViewSaved Handle hoServer Boolean bChanged
@@ -150,6 +169,7 @@ Object oZoomLiga is a cWebView
 
             Case (NavigateData.eNavigateType = nfFromParent)
                 // If from parent, this is a constrained drill down.
+                WebSet pbRender of oEquiposBtn to True
                 Case Break
 
             Case (NavigateData.eNavigateType = nfFromChild)

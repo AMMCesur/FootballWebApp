@@ -9,22 +9,24 @@ HorizontalGroups=1
 GroupSize=40
 SelectedTab=1
 [Window0]
-Filename=Workspace Dashboard
-ViewType=101
-Top=21
-Left=0
-Bottom=726
-Right=1428
-TabIndex=0
-TabGroup=0
-[Window1]
-Filename=D:\DataFlex Projects\FootballWebApp2\AppSrc\Dashboard.wo
+Filename=D:\DataFlex Projects\FootballWebApp2\AppSrc\SelectEquipo.wo
 ViewType=1
 Top=21
 Left=0
 Bottom=726
 Right=1428
-CursorLine=0
+CursorLine=166
 CursorColumn=0
+TabIndex=0
+TabGroup=0
+[Window1]
+Filename=D:\DataFlex Projects\FootballWebApp2\AppSrc\ZoomLiga.wo
+ViewType=1
+Top=21
+Left=0
+Bottom=726
+Right=1428
+CursorLine=84
+CursorColumn=24
 TabIndex=1
 TabGroup=0
