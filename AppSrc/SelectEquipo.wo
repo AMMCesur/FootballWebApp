@@ -1,4 +1,4 @@
-﻿// D:\DataFlex Projects\FootballWebApp2\AppSrc\SelectEquipo.wo
+// D:\DataFlex Projects\FootballWebApp2\AppSrc\SelectEquipo.wo
 // SelectEquipo
 //
 
@@ -20,6 +20,11 @@ Object oSelectEquipo is a cWebView
     Set piColumnCount to 12
     Set pbShowCaption to False
     Set piMaxWidth to 1024
+
+    // Navegacion: vista que nos invoco (la rellena OnNavigateForward).
+    // Las vistas Zoom hijas la leen para saber si su vista padre ya esta en la pila.
+    { WebProperty=Server }
+    Property Handle phoNavInvokingView 0
 
     Object oliga_DD is a cligaDataDictionary
     End_Object 
@@ -134,6 +139,9 @@ Object oSelectEquipo is a cWebView
     End_Object 
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        // Guardamos quien nos invoco (InvokingView)
+        WebSet phoNavInvokingView to hoInvokingView
+
         WebSet pbRender of oNewButton to True
         WebSet pbRender of oDetailButton to True
 

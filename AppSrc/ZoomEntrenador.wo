@@ -1,4 +1,4 @@
-﻿// D:\DataFlex Projects\FootballWebApp2\AppSrc\ZoomEntrenador.wo
+// D:\DataFlex Projects\FootballWebApp2\AppSrc\ZoomEntrenador.wo
 // ZoomEntrenador
 //
 
@@ -7,10 +7,15 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use centrenadorDataDictionary.dd
+
+// Referencias hacia delante: estas vistas se definen despues de ZoomEntrenador
+Register_Object oZoomEquipo
+Register_Object oSelectEntrenador
 
 Object oZoomEntrenador is a cWebView
     Set piColumnCount to 12
@@ -21,16 +26,31 @@ Object oZoomEntrenador is a cWebView
     Set Verify_Save_Msg to 0
     Set piMaxWidth to 1024
 
+    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    // Navegacion padre / hijo
+    //   InvokingView / InvokingObject : quien nos abrio (los rellena OnNavigateForward)
+    //   InvokedView                   : vista a la que vamos (OnGetNavigateForwardData)
+    //   InvokedObject                 : objeto de esa vista al volver (OnNavigateBack)
+    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    { WebProperty=Server }
+    Property Handle phoNavInvokingView 0
+    { WebProperty=Server }
+    Property Handle phoNavInvokingObject 0
+    { WebProperty=Server }
+    Property Handle phoNavInvokedView 0
+    { WebProperty=Server }
+    Property Handle phoNavInvokedObject 0
+
     Object oliga_DD is a cligaDataDictionary
-    End_Object 
+    End_Object
 
     Object oequipo_DD is a cequipoDataDictionary
         Set DDO_Server To oliga_DD
-    End_Object 
+    End_Object
 
     Object oentrenador_DD is a centrenadorDataDictionary
         Set DDO_Server To oequipo_DD
-    End_Object 
+    End_Object
 
     Set Main_DD To oentrenador_DD
     Set Server  To oentrenador_DD
@@ -46,7 +66,7 @@ Object oZoomEntrenador is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
-        End_Object 
+        End_Object
 
         Object oentrenadorApellido is a cWebForm
             Entry_Item entrenador.Apellido
@@ -54,7 +74,7 @@ Object oZoomEntrenador is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Apellido"
-        End_Object 
+        End_Object
 
         Object oentrenadorNacionalidad is a cWebForm
             Entry_Item entrenador.Nacionalidad
@@ -62,7 +82,7 @@ Object oZoomEntrenador is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
-        End_Object 
+        End_Object
 
         Object oequipoID is a cWebForm
             Entry_Item equipo.ID
@@ -78,8 +98,43 @@ Object oZoomEntrenador is a cWebView
             Procedure OnPrompt
                 Send NavigatePath
             End_Procedure
-        End_Object 
-    End_Object 
+        End_Object
+
+        // Padre: el equipo de este entrenador (ZoomEquipo, nfFromChild)
+        Object oEquipoBtn is a cWebButton
+            Set psCaption to "Ir al equipo"
+            Set pbShowLabel to False
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set pbServerOnClick to True
+            Set pbRender to False       // lo activa SetNavButtons
+
+            WebRegisterPath ntNavigateForward oZoomEquipo
+
+            Procedure OnClick
+                Boolean bBack
+
+                // Si el equipo ya esta en la pila (Equipo > SelectEntrenador > esta vista)
+                // volvemos a el en vez de abrir una segunda copia.
+                Get NavParentIsOnStack oSelectEntrenador oZoomEquipo to bBack
+                If (bBack) Begin
+                    Send NavigateCancelTo oZoomEquipo
+                End
+                Else Begin
+                    Send NavigatePath
+                End
+            End_Procedure
+
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                Move True to NavigateData.bReadOnly     // el equipo se abre en solo lectura
+                Send NavSetInvokedView hoToView
+            End_Procedure
+
+            Procedure OnNavigateBack Handle hoCallback tWebNavigateData NavigateData
+                Send NavOnInvokedClosed hoCallback NavigateData
+            End_Procedure
+        End_Object
+    End_Object
 
     Object oActionGroup is a cWebMenuGroup
 
@@ -91,7 +146,7 @@ Object oZoomEntrenador is a cWebView
                 Send Request_Save
             End_Procedure
 
-        End_Object 
+        End_Object
 
         Object oEditBtn is a cWebMenuItem
             Set psCSSClass to "WebEditMenuItem"
@@ -101,7 +156,7 @@ Object oZoomEntrenador is a cWebView
                 Send SetActionButtons
             End_Procedure
 
-        End_Object 
+        End_Object
 
         Object oDeleteBtn is a cWebMenuItem
             Set psCSSClass to "WebDeleteMenuItem"
@@ -112,7 +167,7 @@ Object oZoomEntrenador is a cWebView
                 Send Request_Delete
             End_Procedure
 
-        End_Object 
+        End_Object
 
         Object oCancelChangesBtn is a cWebMenuItem
             Set psCSSClass to "WebIcon_Refresh"
@@ -122,8 +177,8 @@ Object oZoomEntrenador is a cWebView
                 Send RefreshRecord
             End_Procedure
 
-        End_Object 
-    End_Object 
+        End_Object
+    End_Object
 
     Procedure SetActionButtons
         tWebNavigateData NavigateData
@@ -148,6 +203,62 @@ Object oZoomEntrenador is a cWebView
             WebSet pbRender of oCancelChangesBtn to True
             WebSet pbRender of oDeleteBtn to bHasRecord
         End
+
+        Send SetNavButtons
+    End_Procedure
+
+    // Los botones de navegacion solo se ven con un registro guardado y sin editar,
+    // para no abandonar la vista con cambios pendientes.
+    Procedure SetNavButtons
+        tWebNavigateData NavigateData
+        Boolean bHasRecord bShow
+        Handle hoDD
+
+        Get Server to hoDD
+        Get GetNavigateData to NavigateData
+        Get HasRecord of hoDD to bHasRecord
+        Move (bHasRecord and NavigateData.bReadOnly) to bShow
+
+        WebSet pbRender of oEquipoBtn to bShow
+    End_Procedure
+
+    // StackView: True si la vista padre ya esta en la pila justo debajo de la lista
+    // que nos abrio:  [ padre, lista, esta vista ]
+    Function NavParentIsOnStack Handle hoSelectView Handle hoParentView Returns Boolean
+        Handle hoStack hoTop hoInvoking hoSelectInvoking
+        Integer iSize
+
+        Move oViewStack to hoStack   // pila de vistas definida en WebApp.src
+        Get TopViewHandle of hoStack to hoTop
+        Get ViewStackSize of hoStack to iSize
+
+        // Solo se puede volver atras desde la vista activa y con al menos 3 vistas apiladas
+        If (hoTop <> Self or iSize < 3) Begin
+            Function_Return False
+        End
+
+        // La vista que nos abrio tiene que ser la lista indicada...
+        WebGet phoNavInvokingView to hoInvoking
+        If (hoInvoking <> hoSelectView) Begin
+            Function_Return False
+        End
+
+        // ...y a su vez haber sido abierta desde la vista padre
+        WebGet phoNavInvokingView of hoSelectView to hoSelectInvoking
+        Function_Return (hoSelectInvoking = hoParentView)
+    End_Function
+
+    // Guarda la vista invocada (InvokedView) antes de navegar hacia delante
+    Procedure NavSetInvokedView Handle hoToView
+        WebSet phoNavInvokedView to hoToView
+        WebSet phoNavInvokedObject to 0
+    End_Procedure
+
+    // Al volver (OnNavigateBack): guarda el objeto invocado (InvokedObject)
+    // y recarga el registro por si la vista cerrada cambio datos.
+    Procedure NavOnInvokedClosed Handle hoCallback tWebNavigateData NavigateData
+        WebSet phoNavInvokedObject to hoCallback
+        Send RefreshRecord
     End_Procedure
 
     Procedure OnViewSaved Handle hoServer Boolean bChanged
@@ -161,6 +272,12 @@ Object oZoomEntrenador is a cWebView
     End_Procedure
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        // InvokingView / InvokingObject: quien nos ha abierto
+        WebSet phoNavInvokingView to hoInvokingView
+        WebSet phoNavInvokingObject to hoInvokingObject
+        WebSet phoNavInvokedView to 0
+        WebSet phoNavInvokedObject to 0
+
         Case Begin
             Case (NavigateData.eNavigateType = nfFromMain)
                 // If from main, this is a propbably a main file Select to Zoom.
@@ -182,4 +299,4 @@ Object oZoomEntrenador is a cWebView
 
     End_Procedure
 
-End_Object 
+End_Object
