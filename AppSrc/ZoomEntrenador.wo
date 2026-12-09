@@ -8,6 +8,7 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
+Use cWebCombo.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -76,12 +77,51 @@ Object oZoomEntrenador is a cWebView
             Set psLabel to "Apellido"
         End_Object
 
-        Object oentrenadorNacionalidad is a cWebForm
+        // Lista desplegable de nacionalidades (sustituye al cWebForm de texto libre)
+        Object oentrenadorNacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set piColumnSpan to 8
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad"
+
+            // El valor guardado es el propio texto de la nacionalidad
+            Procedure NavAddNacionalidad String sNombre
+                Send AddComboItem sNombre sNombre
+            End_Procedure
+
+            Procedure OnFill
+                String sA sE sN sU
+
+                Forward Send OnFill
+
+                // Caracteres acentuados en codigos ANSI, para que el fichero siga siendo ASCII:
+                // a con tilde, e con tilde, enie y u con tilde
+                Move (Character(225)) to sA
+                Move (Character(233)) to sE
+                Move (Character(241)) to sN
+                Move (Character(250)) to sU
+
+                Send NavAddNacionalidad ("Alem" + sA + "n")
+                Send NavAddNacionalidad "Italiano"
+                Send NavAddNacionalidad "Argentino"
+                Send NavAddNacionalidad ("Espa" + sN + "ol")
+                Send NavAddNacionalidad ("Neerland" + sE + "s")
+                Send NavAddNacionalidad "Belga"
+                Send NavAddNacionalidad ("Brasile" + sN + "o")
+                Send NavAddNacionalidad ("Franc" + sE + "s")
+                Send NavAddNacionalidad "Uruguayo"
+                Send NavAddNacionalidad ("Ingl" + sE + "s")
+                Send NavAddNacionalidad "Polaco"
+                Send NavAddNacionalidad "Esloveno"
+                Send NavAddNacionalidad ("Mozambique" + sN + "o")
+                Send NavAddNacionalidad "Noruego"
+                Send NavAddNacionalidad ("Escoc" + sE + "s")
+                Send NavAddNacionalidad ("Portugu" + sE + "s")
+                Send NavAddNacionalidad ("H" + sU + "ngaro")
+                Send NavAddNacionalidad "Colombiano"
+                Send NavAddNacionalidad "Egipcio"
+            End_Procedure
         End_Object
 
         Object oequipoID is a cWebForm
