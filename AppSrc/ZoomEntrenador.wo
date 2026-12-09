@@ -134,6 +134,20 @@ Object oZoomEntrenador is a cWebView
                 Send NavOnInvokedClosed hoCallback NavigateData
             End_Procedure
         End_Object
+
+        // Deja al entrenador sin equipo (EquipoID = 0) y guarda
+        Object oSinEquipoBtn is a cWebButton
+            Set psCaption to "Dejar sin equipo"
+            Set pbShowLabel to False
+            Set piColumnSpan to 12
+            Set piColumnIndex to 0
+            Set pbServerOnClick to True
+            Set pbRender to False       // lo activa SetNavButtons
+
+            Procedure OnClick
+                Send NavQuitarEquipo
+            End_Procedure
+        End_Object
     End_Object
 
     Object oActionGroup is a cWebMenuGroup
@@ -213,13 +227,17 @@ Object oZoomEntrenador is a cWebView
         tWebNavigateData NavigateData
         Boolean bHasRecord bShow
         Handle hoDD
+        Integer iEquipo
 
         Get Server to hoDD
         Get GetNavigateData to NavigateData
         Get HasRecord of hoDD to bHasRecord
         Move (bHasRecord and NavigateData.bReadOnly) to bShow
+        Get Field_Current_Value of hoDD Field entrenador.EquipoID to iEquipo
 
         WebSet pbRender of oEquipoBtn to bShow
+        // "Dejar sin equipo" solo tiene sentido si ahora tiene uno
+        WebSet pbRender of oSinEquipoBtn to (bShow and iEquipo <> 0)
     End_Procedure
 
     // StackView: True si la vista padre ya esta en la pila justo debajo de la lista
@@ -259,6 +277,41 @@ Object oZoomEntrenador is a cWebView
     Procedure NavOnInvokedClosed Handle hoCallback tWebNavigateData NavigateData
         WebSet phoNavInvokedObject to hoCallback
         Send RefreshRecord
+    End_Procedure
+
+    // Deja al entrenador sin equipo.
+    // No sirve poner entrenador.EquipoID a 0 en el DDO y guardar: el DDO vuelve a copiar
+    // la clave del DDO padre (oequipo_DD), que sigue teniendo el equipo cargado.
+    // Por eso se actualiza el registro directamente y despues se recarga la vista.
+    // En MariaDB hay que guardar NULL (un 0 viola la clave foranea fk_entrenador_equipo),
+    // y para eso se usa el atributo DF_FIELD_IS_NULL.
+    Procedure NavQuitarEquipo
+        Handle hoDD hTable
+        Integer iID iField
+
+        Get Server to hoDD
+        Get Field_Current_Value of hoDD Field entrenador.ID to iID
+        If (iID = 0) Begin
+            Procedure_Return
+        End
+
+        Clear entrenador
+        Move iID to entrenador.ID
+        Find eq entrenador.ID
+        If (Found) Begin
+            Move entrenador.File_Number to hTable
+            Field_Map hTable "EquipoID" To iField
+            // Begin_Transaction ya bloquea y relee el registro, y End_Transaction lo desbloquea
+            Begin_Transaction
+                Move 0 to entrenador.EquipoID
+                Set_Attribute DF_FIELD_IS_NULL Of hTable iField To True
+                SaveRecord entrenador
+            End_Transaction
+        End
+
+        // Recarga el registro (y su padre, ahora vacio) y actualiza los botones
+        Send RefreshRecord
+        Send SetActionButtons
     End_Procedure
 
     Procedure OnViewSaved Handle hoServer Boolean bChanged

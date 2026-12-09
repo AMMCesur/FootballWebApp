@@ -4,7 +4,7 @@ Open jugador
 Open jugadorposicion
 Open equipo
 
-Class centre is a DataDictionary
+Class cjugadorDataDictionary is a DataDictionary
     
     Procedure Construct_Object
         Forward Send Construct_Object

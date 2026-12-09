@@ -1,4 +1,4 @@
-﻿// D:\DataFlex Projects\FootballWebApp2\AppSrc\ZoomJugador.wo
+// D:\DataFlex Projects\FootballWebApp2\AppSrc\ZoomJugador.wo
 // ZoomJugador
 //
 
@@ -13,12 +13,11 @@ Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use cjugadorDataDictionary.dd
 
-// Lista de posiciones (y de ahi, ZoomPosicion)
-Use SelectPosicion.wo
-
 // Referencias hacia delante: estas vistas se definen despues de ZoomJugador
+// (SelectPosicion.wo lo incluye WebApp.src, no se incluye aqui)
 Register_Object oZoomEquipo
 Register_Object oSelectJugador
+Register_Object oSelectPosicion
 
 Object oZoomJugador is a cWebView
     Set piColumnCount to 12
