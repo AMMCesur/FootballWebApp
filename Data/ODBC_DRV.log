@@ -1,0 +1,56 @@
+////////////////////////////////////////////////////////////
+Starting conversion at 09/12/2026 18:22:26,937
+////////////////////////////////////////////////////////////
+
+------------------------------------------------------------
+Converting Recnum table: 253, CodeType, Code Maintenance Type Table
+Progress:Start time: 09/12/2026 18:22:26,938
+Start time: 09/12/2026 18:22:26,938
+Structure_Start
+Structure_Copy
+Set_Attribute DF_FILE_RECNUM_TABLE to 0
+Replacing recnum with primary index:1
+Set_Attribute DF_FILE_PRIMARY_INDEX to 1
+Set_Attribute DF_INDEX_SQL_PRIMARY_KEY to 1
+AssignMinimalLength
+RealignOverlaps
+Structure_End
+Progress:Creating new table.
+Creating new table.
+Progress:ERROR 12289: General error 42S01 (1050)--[MySQL][ODBC 26.10(w) Driver][mysqld-5.5.5-10.4.32-MariaDB]Table 'codetype' already exists  Table = CodeType (0), Source = ODBC_DRV.Structure_End.CreateTable
+ERROR 12289: General error 42S01 (1050)--[MySQL][ODBC 26.10(w) Driver][mysqld-5.5.5-10.4.32-MariaDB]Table 'codetype' already exists  Table = CodeType (0), Source = ODBC_DRV.Structure_End.CreateTable
+Progress:End time: 09/12/2026 18:22:27,005
+End time: 09/12/2026 18:22:27,005
+Progress:Total time to convert table: 0:0:0:0,067
+Total time to convert table: 0:0:0:0,067
+
+------------------------------------------------------------
+Converting Recnum table: 254, CodeMast, Code Maintenance Code Table
+Progress:Start time: 09/12/2026 18:22:27,011
+Start time: 09/12/2026 18:22:27,011
+Structure_Start
+Structure_Copy
+Set_Attribute DF_FILE_RECNUM_TABLE to 0
+Replacing recnum with primary index:1
+Set_Attribute DF_FILE_PRIMARY_INDEX to 1
+Set_Attribute DF_INDEX_SQL_PRIMARY_KEY to 1
+AssignMinimalLength
+RealignOverlaps
+Structure_End
+Progress:Creating new table.
+Creating new table.
+Progress:ERROR 12289: General error 42S01 (1050)--[MySQL][ODBC 26.10(w) Driver][mysqld-5.5.5-10.4.32-MariaDB]Table 'codemast' already exists  Table = CodeMast (0), Source = ODBC_DRV.Structure_End.CreateTable
+ERROR 12289: General error 42S01 (1050)--[MySQL][ODBC 26.10(w) Driver][mysqld-5.5.5-10.4.32-MariaDB]Table 'codemast' already exists  Table = CodeMast (0), Source = ODBC_DRV.Structure_End.CreateTable
+Progress:End time: 09/12/2026 18:22:27,02
+End time: 09/12/2026 18:22:27,02
+Progress:Total time to convert table: 0:0:0:0,009
+Total time to convert table: 0:0:0:0,009
+
+############################################################
+List of tables that experienced errors while converting:
+   CodeType - Unable to create.
+   CodeMast - Unable to create.
+////////////////////////////////////////////////////////////
+Finished conversion at 09/12/2026 18:22:27,021
+Total conversion time: 0:0:0:0,084
+////////////////////////////////////////////////////////////

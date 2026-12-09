@@ -1,5 +1,8 @@
 ﻿Use DataDict.pkg
+Use DDValtbl.pkg
 
+Open CodeType
+Open CodeMast
 Open jugador
 Open jugadorposicion
 Open equipo
@@ -27,6 +30,14 @@ Class cjugadorDataDictionary is a DataDictionary
 
         Set Field_Option Field jugador.Apellido DD_NOENTER to True
         Set Field_Option Field jugador.Apellido DD_REQUIRED to True
+        
+                // Tabla de validacion de nacionalidades: tipo NACION en CodeType/CodeMast
+        Object oNacionalidad_CVT is a CodeValidationTable
+            Set Type_Value to "NACION"
+            Set Allow_Blank_State to True
+        End_Object
+        Set Field_Value_Table Field jugador.Nacionalidad to (oNacionalidad_CVT(Self))
+
 
     End_Procedure
 

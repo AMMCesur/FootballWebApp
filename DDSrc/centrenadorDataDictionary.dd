@@ -1,15 +1,20 @@
-﻿Use DataDict.pkg
+Use DataDict.pkg
+Use DDValtbl.pkg
 
 Open entrenador
 Open equipo
+Open CodeType
+Open CodeMast
 
 Class centrenadorDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to entrenador.File_Number
 
         Set Add_Server_File to equipo.File_Number
+
+        Set ParentNullAllowed equipo.File_Number to True
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
@@ -24,6 +29,13 @@ Class centrenadorDataDictionary is a DataDictionary
 
         Set Field_Option Field entrenador.Apellido DD_NOENTER to True
         Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+
+        // Tabla de validacion de nacionalidades: tipo NACION en CodeType/CodeMast
+        Object oNacionalidad_CVT is a CodeValidationTable
+            Set Type_Value to "NACION"
+            Set Allow_Blank_State to True
+        End_Object
+        Set Field_Value_Table Field entrenador.Nacionalidad to (oNacionalidad_CVT(Self))
 
     End_Procedure
 
