@@ -28,7 +28,7 @@
 			<tableName>jugador</tableName>
 			<DDClasses>
 				<DDClass>
-					<className>cjugadorDataDictionary</className>
+					<className>centre</className>
 					<classFile>cjugadorDataDictionary.dd</classFile>
 					<preferred>true</preferred>
 				</DDClass>

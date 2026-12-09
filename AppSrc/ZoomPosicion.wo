@@ -1,4 +1,4 @@
-﻿// D:\DataFlex Projects\FootballWebApp2\AppSrc\ZoomPosicion.wo
+// D:\DataFlex Projects\FootballWebApp2\AppSrc\ZoomPosicion.wo
 // ZoomPosicion
 //
 
@@ -18,6 +18,19 @@ Object oZoomPosicion is a cWebView
     Set pbShowCaption to False
     Set Verify_Save_Msg to 0
     Set piMaxWidth to 1024
+
+    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    // Navegacion: InvokingView / InvokingObject (los rellena OnNavigateForward)
+    // y InvokedView / InvokedObject (para cuando haya botones padre/hijo)
+    // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    { WebProperty=Server }
+    Property Handle phoNavInvokingView 0
+    { WebProperty=Server }
+    Property Handle phoNavInvokingObject 0
+    { WebProperty=Server }
+    Property Handle phoNavInvokedView 0
+    { WebProperty=Server }
+    Property Handle phoNavInvokedObject 0
 
     Object oposicion_DD is a cposicionDataDictionary
     End_Object 
@@ -119,6 +132,12 @@ Object oZoomPosicion is a cWebView
     End_Procedure
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        // InvokingView / InvokingObject: quien nos ha abierto
+        WebSet phoNavInvokingView to hoInvokingView
+        WebSet phoNavInvokingObject to hoInvokingObject
+        WebSet phoNavInvokedView to 0
+        WebSet phoNavInvokedObject to 0
+
         Case Begin
             Case (NavigateData.eNavigateType = nfFromMain)
                 // If from main, this is a propbably a main file Select to Zoom.
